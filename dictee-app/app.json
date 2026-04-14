@@ -1,0 +1,58 @@
+
+// {
+//   "expo": {
+//     "name": "Dictée App",
+//     "slug": "dictee-app",
+//     "version": "1.0.0",
+//     "orientation": "portrait",
+//     "icon": "./assets/icon.png",
+//     "userInterfaceStyle": "light",
+//     "splash": {
+//       "image": "./assets/splash.png",
+//       "resizeMode": "contain",
+//       "backgroundColor": "#4A90E2"
+//     },
+//     "ios": {
+//       "supportsTablet": false,
+//       "bundleIdentifier": "com.yourname.dicteeapp"
+//     },
+//     "android": {
+//       "adaptiveIcon": {
+//         "foregroundImage": "./assets/adaptive-icon.png",
+//         "backgroundColor": "#4A90E2"
+//       },
+//       "package": "com.yourname.dicteeapp"
+//     }
+//   }
+// }
+
+{
+  "expo": {
+    "name": "Dictée App",
+    "slug": "dictee-app",
+    "version": "1.0.0",
+    "sdkVersion": "54.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image":           "./assets/splash.png",
+      "resizeMode":      "contain",
+      "backgroundColor": "#4A90E2"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.votreapp.dictee"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage":  "./assets/adaptive-icon.png",
+        "backgroundColor":  "#4A90E2"
+      },
+      "package": "com.votreapp.dictee"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}

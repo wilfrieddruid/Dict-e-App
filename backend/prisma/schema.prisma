@@ -1,0 +1,171 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  // provider = "prisma-client"
+  provider = "prisma-client-js"
+  // output   = "../generated/prisma"  
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+// ==============================
+// USERS
+// ==============================
+model User {
+  userId            String    @id @map("user_id") @db.Uuid
+  email             String    @unique
+  username          String    @unique
+  avatarUrl         String?   @map("avatar_url")
+  totalXp           Int       @default(0) @map("total_xp")
+  currentLevel      Int       @default(1) @map("current_level")
+  coins             Int       @default(0)
+  streakDays        Int       @default(0) @map("streak_days")
+  lastActivityDate  DateTime? @map("last_activity_date") @db.Date
+  preferredLanguage String    @default("fr") @map("preferred_language")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  lastLogin         DateTime? @map("last_login")
+  isActive          Boolean   @default(true) @map("is_active")
+
+  // Relations
+  statistics   UserStatistics?
+  progress     UserProgress[]
+  userLevels   UserLevel[]
+
+  @@map("users")
+}
+
+// ==============================
+// USER STATISTICS
+// ==============================
+model UserStatistics {
+  statId                    String   @id @default(uuid()) @map("stat_id") @db.Uuid
+  userId                    String   @unique @map("user_id") @db.Uuid
+  totalDictationsCompleted  Int      @default(0) @map("total_dictations_completed")
+  totalWordsWritten         Int      @default(0) @map("total_words_written")
+  totalTimeMinutes          Int      @default(0) @map("total_time_minutes")
+  averageAccuracy           Decimal  @default(0) @map("average_accuracy") @db.Decimal(5, 2)
+  bestStreak                Int      @default(0) @map("best_streak")
+  currentStreak             Int      @default(0) @map("current_streak")
+  totalMultiplayerWins      Int      @default(0) @map("total_multiplayer_wins")
+  totalMultiplayerGames     Int      @default(0) @map("total_multiplayer_games")
+  perfectScoresCount        Int      @default(0) @map("perfect_scores_count")
+  updatedAt                 DateTime @default(now()) @map("updated_at")
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("user_statistics")
+}
+
+// ==============================
+// LEVELS
+// ==============================
+model Level {
+  levelId                String   @id @default(uuid()) @map("level_id") @db.Uuid
+  levelName              String   @map("level_name")
+  difficulty             String
+  description            String?
+  orderIndex             Int      @map("order_index")
+  colorHex               String?  @map("color_hex")
+  iconName               String?  @map("icon_name")
+  xpRequired             Int      @default(0) @map("xp_required")
+  unlockRequirementPct   Decimal  @default(80) @map("unlock_requirement_pct") @db.Decimal(5, 2)
+  minScoreToValidate     Decimal  @default(10) @map("min_score_to_validate") @db.Decimal(5, 2)
+  completionXpBonus      Int      @default(100) @map("completion_xp_bonus")
+  completionCoinsBonus   Int      @default(50) @map("completion_coins_bonus")
+  totalDictations        Int      @default(0) @map("total_dictations")
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  // Relations
+  dictations  Dictation[]
+  userLevels  UserLevel[]
+
+  @@map("levels")
+}
+
+// ==============================
+// DICTATIONS
+// ==============================
+model Dictation {
+  dictationId           String   @id @default(uuid()) @map("dictation_id") @db.Uuid
+  levelId               String?  @map("level_id") @db.Uuid
+  title                 String
+  content               String
+  ttsLanguage           String   @default("fr-FR") @map("tts_language")
+  ttsSpeed              Decimal  @default(1.0) @map("tts_speed") @db.Decimal(3, 1)
+  ttsPitch              Decimal  @default(1.0) @map("tts_pitch") @db.Decimal(3, 1)
+  difficultyLevel       String   @map("difficulty_level")
+  category              String?
+  orderIndex            Int?     @map("order_index")
+  wordCount             Int?     @map("word_count")
+  estimatedTimeSeconds  Int?     @map("estimated_time_seconds")
+  hint1                 String?  @map("hint_1")
+  hint2                 String?  @map("hint_2")
+  hint3                 String?  @map("hint_3")
+  grammarExplanation    String?  @map("grammar_explanation")
+  isActive              Boolean  @default(true) @map("is_active")
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  // Relations
+  level    Level?         @relation(fields: [levelId], references: [levelId], onDelete: SetNull)
+  progress UserProgress[]
+
+  @@map("dictations")
+}
+
+// ==============================
+// USER PROGRESS
+// ==============================
+model UserProgress {
+  progressId        String   @id @default(uuid()) @map("progress_id") @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  dictationId       String   @map("dictation_id") @db.Uuid
+  score             Decimal  @db.Decimal(5, 2)
+  accuracy          Decimal? @db.Decimal(5, 2)
+  errorsCount       Int      @default(0) @map("errors_count")
+  correctWords      Int      @default(0) @map("correct_words")
+  totalWords        Int      @default(0) @map("total_words")
+  timeTakenSeconds  Int?     @map("time_taken_seconds")
+  hintsUsed         Int      @default(0) @map("hints_used")
+  xpEarned          Int      @default(0) @map("xp_earned")
+  coinsEarned       Int      @default(0) @map("coins_earned")
+  attemptNumber     Int      @default(1) @map("attempt_number")
+  ttsSpeedUsed      Decimal  @default(1.0) @map("tts_speed_used") @db.Decimal(3, 1)
+  completedAt       DateTime @default(now()) @map("completed_at")
+
+  user      User      @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  dictation Dictation @relation(fields: [dictationId], references: [dictationId], onDelete: Cascade)
+
+  @@unique([userId, dictationId, attemptNumber])
+  @@map("user_progress")
+}
+
+// ==============================
+// USER LEVELS
+// ==============================
+model UserLevel {
+  userLevelId          String    @id @default(uuid()) @map("user_level_id") @db.Uuid
+  userId               String    @map("user_id") @db.Uuid
+  levelId              String    @map("level_id") @db.Uuid
+  progressPercentage   Decimal   @default(0) @map("progress_percentage") @db.Decimal(5, 2)
+  dictationsCompleted  Int       @default(0) @map("dictations_completed")
+  bestAverageScore     Decimal   @default(0) @map("best_average_score") @db.Decimal(5, 2)
+  isUnlocked           Boolean   @default(false) @map("is_unlocked")
+  isCompleted          Boolean   @default(false) @map("is_completed")
+  unlockedAt           DateTime? @map("unlocked_at")
+  completedAt          DateTime? @map("completed_at")
+  rewardsClaimed       Boolean   @default(false) @map("rewards_claimed")
+
+  user  User  @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  level Level @relation(fields: [levelId], references: [levelId], onDelete: Cascade)
+
+  @@unique([userId, levelId])
+  @@map("user_levels")
+}
